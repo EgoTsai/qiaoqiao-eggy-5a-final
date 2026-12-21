@@ -897,3 +897,52 @@ body::before {
 
 .svg-spin-slow { transform-origin: 80px 80px; animation: spinSlow 16s linear infinite; }
 .hidden-el { display: none !important; }
+
+/* Taught-Scope Topic Selector (Prevents Untaught Exam Questions) */
+.taught-scope-box {
+  background: #fff9fc;
+  border: 1.5px dashed #f5b6d8;
+  border-radius: 14px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.taught-scope-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #8c4a76;
+}
+.taught-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.taught-chip {
+  border: 1.5px solid #d5e8e1;
+  background: #ffffff;
+  color: #8b7b88;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  font-family: inherit;
+}
+.taught-chip.is-on {
+  background: #e8fbf4;
+  border-color: #25b88f;
+  color: #0b6e53;
+}
+.taught-chip:hover {
+  transform: translateY(-1px);
+}
+.mastery-pill.is-untaught {
+  opacity: 0.48;
+  border-style: dashed;
+}

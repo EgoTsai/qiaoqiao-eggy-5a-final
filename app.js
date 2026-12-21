@@ -191,6 +191,13 @@
       return owned;
     }
 
+    getDefaultTaughtTopics() {
+      return {
+        science: Object.keys(C.subjects.science.cards),
+        social: Object.keys(C.subjects.social.cards)
+      };
+    }
+
     getDefaultState() {
       const defOwned = this.getDefaultOwned();
       return {
@@ -201,6 +208,7 @@
         largeFont: false,
         clearedCh3: { science: {}, social: {} },
         cursorCh3: { science: 1, social: 1 },
+        taughtTopics: this.getDefaultTaughtTopics(),
         topicStats: {}, // { sci_3_1: { right: 0, total: 0 } }
         mockScores: { science: [], social: [] },
         mistakesCh3: [],
@@ -229,6 +237,15 @@
         const st = Object.assign({}, def, parsed);
         st.clearedCh3 = Object.assign({ science: {}, social: {} }, parsed.clearedCh3 || {});
         st.cursorCh3 = Object.assign({ science: 1, social: 1 }, parsed.cursorCh3 || {});
+        const defTaught = this.getDefaultTaughtTopics();
+        st.taughtTopics = {};
+        SUBJECT_KEYS.forEach(k => {
+          const valid = defTaught[k];
+          const saved = parsed.taughtTopics && Array.isArray(parsed.taughtTopics[k])
+            ? parsed.taughtTopics[k].filter(tk => valid.includes(tk))
+            : valid.slice();
+          st.taughtTopics[k] = saved.length > 0 ? saved : valid.slice();
+        });
         st.topicStats = Object.assign({}, parsed.topicStats || {});
         st.mockScores = Object.assign({ science: [], social: [] }, parsed.mockScores || {});
         if (!Array.isArray(st.mistakesCh3)) st.mistakesCh3 = [];
@@ -431,6 +448,22 @@
       this.pickHomeStage(subKey, firstTodo ? firstTodo.id : stages[0].id);
     }
 
+    toggleTaughtTopic(subKey, topicKey) {
+      sfx.pop();
+      const cur = (this.state.taughtTopics && this.state.taughtTopics[subKey]) || Object.keys(C.subjects[subKey].cards);
+      const has = cur.includes(topicKey);
+      if (has && cur.length <= 1) {
+        this.toast("⚠️ 至少要勾選 1 個已教單元喔！");
+        return;
+      }
+      this.state.taughtTopics[subKey] = has ? cur.filter(x => x !== topicKey) : [...cur, topicKey];
+      this.saveState();
+      this.renderHome();
+      if (this.currentTab === "stages") this.renderStagesView();
+      const cnt = this.state.taughtTopics[subKey].length;
+      this.toast(`📚 已更新${C.subjects[subKey].name}已教範圍（目前勾選 ${cnt} 個小節，模擬考只考這些！）`);
+    }
+
     renderHome() {
       const heroBox = document.getElementById("hero-eggy-box");
       if (heroBox) heroBox.innerHTML = E.renderEggySVG(this.state.equipped, { showFrame: true });
@@ -484,14 +517,21 @@
         const topics = this.getTopicSummaries(subKey);
         const bestMock = (this.state.mockScores[subKey] || []).length > 0 ? Math.max(...this.state.mockScores[subKey]) : null;
 
+        const taughtSet = new Set((this.state.taughtTopics && this.state.taughtTopics[subKey]) || Object.keys(sub.cards));
         const masteryHtml = topics.map(u => {
-          const badgeColor = u.acc === null ? "#a67da1" : u.acc >= 85 ? "#11aa86" : "#df3a89";
-          const statusTxt = u.acc === null ? `未測 (${u.done}/${u.total})` : u.acc >= 85 ? `✅ ${u.acc}% 達標` : `⚠️ ${u.acc}% 加強`;
+          const isTaught = taughtSet.has(u.topicKey);
+          const badgeColor = !isTaught ? "#a67da1" : u.acc === null ? "#a67da1" : u.acc >= 85 ? "#11aa86" : "#df3a89";
+          const statusTxt = !isTaught ? "尚未教到" : u.acc === null ? `未測 (${u.done}/${u.total})` : u.acc >= 85 ? `✅ ${u.acc}% 達標` : `⚠️ ${u.acc}% 加強`;
           return `
-            <button class="mastery-pill ${u.topicKey === st.topicKey ? "active" : ""}" onclick="app.jumpHomeTopic('${subKey}', '${u.topicKey}')">
+            <button class="mastery-pill ${u.topicKey === st.topicKey ? "active" : ""} ${isTaught ? "" : "is-untaught"}" onclick="app.jumpHomeTopic('${subKey}', '${u.topicKey}')">
               <span style="font-size:11.5px;font-weight:900;color:#43223e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.short}</span>
               <span style="font-size:10.5px;font-weight:900;color:${badgeColor};">${u.page}・${statusTxt}</span>
             </button>`;
+        }).join("");
+
+        const taughtChipsHtml = topics.map(u => {
+          const on = taughtSet.has(u.topicKey);
+          return `<button type="button" class="taught-chip ${on ? "is-on" : ""}" onclick="app.toggleTaughtTopic('${subKey}', '${u.topicKey}')">${on ? "☑" : "☐"} ${u.short}</button>`;
         }).join("");
 
         return `
@@ -531,13 +571,22 @@
               </div>
             </div>
 
-            <!-- Two Primary Tablet Action Buttons: Stage Practice OR 20-Q 100-Point Mock Exam! -->
+            <!-- Taught Scope Filter (Only Test What School Has Already Taught!) -->
+            <div class="taught-scope-box">
+              <div class="taught-scope-head">
+                <span>📚 老師已教進度（點一下取消還沒教的小節）</span>
+                <span>已選 ${taughtSet.size}/${topics.length}</span>
+              </div>
+              <div class="taught-chips-row">${taughtChipsHtml}</div>
+            </div>
+
+            <!-- Two Primary Tablet Action Buttons: Stage Practice OR Mock Exam! -->
             <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px;">
               <button class="candy-btn ${sub.btnClass}" onclick="app.launchStage('${subKey}', ${st.id})">
                 🚀 開始第 ${st.id} 關
               </button>
               <button class="candy-btn yellow" onclick="app.launchMockExam('${subKey}')">
-                📝 20題模擬考 (85+測)
+                📝 模擬考 (${taughtSet.size === topics.length ? "全範圍" : `已教${taughtSet.size}單元`})
               </button>
             </div>
           </div>`;
@@ -557,7 +606,7 @@
         const btn = document.getElementById(`stab-${k}`);
         if (!btn) return;
         const done = Object.keys(this.state.clearedCh3[k] || {}).length;
-        btn.textContent = k === "science" ? `🧪 自然科學 第3~4單元 (${done}/30)` : `🗺️ 社會 第3~5單元 (${done}/30)`;
+        btn.textContent = k === "science" ? `🧪 自然科學 第3~4單元 (${done}/30)` : `🗺️ 社會 第3~4單元 (${done}/30)`;
         btn.className = `candy-btn sm ${k === this.stagesSubject ? C.subjects[k].btnClass : "soft"}`;
       });
 
@@ -568,6 +617,7 @@
 
       document.getElementById("stages-status-filters").innerHTML = [
         { id: "ALL", l: "全部" },
+        { id: "TAUGHT", l: "✅ 只看已教" },
         { id: "TODO", l: "未挑戰" },
         { id: "NEED85", l: "未達85分" },
         { id: "DONE", l: "已達標" }
@@ -579,9 +629,11 @@
     renderStagesGridOnly() {
       const sub = C.subjects[this.stagesSubject];
       const cleared = this.state.clearedCh3[this.stagesSubject] || {};
+      const taughtSet = new Set((this.state.taughtTopics && this.state.taughtTopics[this.stagesSubject]) || Object.keys(sub.cards));
       const list = sub.stages.filter(st => {
         if (this.stagesTopicFilter !== "ALL" && st.topicKey !== this.stagesTopicFilter) return false;
         const info = cleared[st.id];
+        if (this.stagesStatusFilter === "TAUGHT" && !taughtSet.has(st.topicKey)) return false;
         if (this.stagesStatusFilter === "TODO" && info) return false;
         if (this.stagesStatusFilter === "NEED85" && (!info || info.bestPct >= 85)) return false;
         if (this.stagesStatusFilter === "DONE" && (!info || info.bestPct < 85)) return false;
@@ -638,9 +690,13 @@
       const meta = sub.stages.find(s => s.id === Number(stageId)) || sub.stages[0];
       const cards = (sub.cards[meta.topicKey] || Object.values(sub.cards)[0]).slice(0, 4);
 
-      // Final 2 cross-chapter stages draw across ALL topics; normal stages focus on their exact textbook activity
+      // Final 2 cross-chapter stages draw across TAUGHT topics; normal stages focus on their exact textbook activity
       let pool = sub.questions.filter(q => q.t === meta.topicKey);
-      if (meta.id >= 29) pool = sub.questions.slice();
+      if (meta.id >= 29) {
+        const activeTaught = (this.state.taughtTopics && this.state.taughtTopics[subKey]) || Object.keys(sub.cards);
+        const filtered = sub.questions.filter(q => activeTaught.includes(q.t));
+        pool = filtered.length >= 8 ? filtered : sub.questions.slice();
+      }
       const offset = ((meta.id - 1) * 4) % pool.length;
       const ordered = pool.slice(offset).concat(pool.slice(0, offset));
       const questions = ordered.slice(0, 8).map(q => this.shuffleOpts(q));
@@ -682,26 +738,32 @@
       this.renderPhase1();
     }
 
-    // 20-Question 100-Point Full Final Exam Simulator (5 points per question, Target 85+!)
+    // 20-Question 100-Point Final Exam Simulator (Respects Taught Topics!)
     launchMockExam(subKey) {
       sfx.pop();
       this.playMode = "mock";
       const sub = C.subjects[subKey];
-      const topicKeys = Object.keys(sub.cards);
+      const allKeys = Object.keys(sub.cards);
+      const taughtKeys = (this.state.taughtTopics && this.state.taughtTopics[subKey] && this.state.taughtTopics[subKey].length > 0)
+        ? this.state.taughtTopics[subKey].filter(tk => allKeys.includes(tk))
+        : allKeys;
+      const topicKeys = taughtKeys.length > 0 ? taughtKeys : allKeys;
       const picked = [];
-      // Pick 3-4 shuffled questions from EVERY textbook topic so all chapters are evenly tested!
+      const perTopic = Math.max(2, Math.floor(20 / topicKeys.length));
+      // Pick evenly from ONLY the checked taught topics so untaught units NEVER appear!
       topicKeys.forEach(tk => {
         const tPool = sub.questions.filter(q => q.t === tk).slice().sort(() => Math.random() - 0.5);
-        picked.push(...tPool.slice(0, 3));
+        picked.push(...tPool.slice(0, perTopic));
       });
-      const remaining = sub.questions.filter(q => !picked.includes(q)).sort(() => Math.random() - 0.5);
-      while (picked.length < 20 && remaining.length > 0) picked.push(remaining.shift());
+      const allowedPool = sub.questions.filter(q => topicKeys.includes(q.t) && !picked.includes(q)).sort(() => Math.random() - 0.5);
+      while (picked.length < 20 && allowedPool.length > 0) picked.push(allowedPool.shift());
 
       const questions = picked.slice(0, 20).sort(() => Math.random() - 0.5).map(q => this.shuffleOpts(q));
+      const scopeLabel = topicKeys.length === allKeys.length ? "第3~4單元全範圍" : `已教範圍 ${topicKeys.length} 小節`;
       this.activeStage = {
         subKey,
         id: 0,
-        meta: { chapter: sub.fullName, topicShort: "期末全真模擬考", page: "全範圍", title: `${sub.name} 20 題百分制期末模擬考（每題 5 分・目標 85+）` },
+        meta: { chapter: sub.fullName, topicShort: `${scopeLabel}模擬考`, page: scopeLabel, title: `${sub.name} ${questions.length} 題百分制期末模擬考（${scopeLabel}・目標 85+）` },
         cards: [],
         questions,
         matchPairs: []
@@ -712,8 +774,8 @@
       this.startTimer();
       document.getElementById("play-stepper-row").classList.add("hidden-el");
       document.getElementById("play-sub-badge").textContent = `📝 ${sub.name} 期末模擬考`;
-      document.getElementById("play-page-badge").textContent = "🎯 目標 85+ 分 (每題5分)";
-      document.getElementById("play-unit-text").textContent = "全範圍 20 題";
+      document.getElementById("play-page-badge").textContent = `🎯 目標 85+ 分 (共${questions.length}題)`;
+      document.getElementById("play-unit-text").textContent = `${scopeLabel} ${questions.length} 題`;
       document.getElementById("play-title-text").textContent = this.activeStage.meta.title;
       const qs = document.getElementById("play-quick-switch");
       if (qs) qs.classList.add("hidden-el");

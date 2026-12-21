@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#ff7eb8" />
   <title>喬喬的粉紅蛋仔・五上自然＆社會期末 85+ 衝刺學園</title>
-  <meta name="description" content="康軒五上（114修訂版）自然科學第3~4單元與社會第3~5單元期末考85分衝刺！粉紅蛋仔派對可愛風格、平板橫向雙欄自適應、1~5星華麗裝備、706款衣櫥大頭貼與2%隱藏角色盲盒！" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="description" content="康軒五上（安坑國小115學年期末考精準範圍）自然科學第3~4單元與社會第3~4單元85分衝刺！防猜題四選項等長、可勾選老師已教進度、粉紅蛋仔可愛風格、706款衣櫥大頭貼與2%隱藏角色盲盒！" />
+  <link rel="stylesheet" href="styles.css?v=20261221" />
 </head>
 <body>
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
@@ -40,7 +40,7 @@
           <div id="header-avatar-box" class="header-avatar-ring"></div>
           <div style="min-width:0;">
             <h1 class="brand-title">🍓 喬喬的粉紅蛋仔期末學園</h1>
-            <p class="brand-sub">康軒五上 自然科學第3~4章 × 社會第3~5單元・目標 85+ 分！</p>
+            <p class="brand-sub">康軒五上 自然第3~4單元 × 社會第3~4單元・防猜題真考版！</p>
           </div>
         </button>
 
@@ -90,7 +90,7 @@
                 嗨，喬喬！一起把自然＆社會期末考衝上 85 分吧！🍓✨
               </h2>
               <p style="margin:0;font-size:calc(12.5px * var(--font-scale));color:#734c6f;line-height:1.45;">
-                100% 依課本頁碼編排（<strong>自然第3~4單元 p.70–123</strong>、<strong>社會第3~5單元 p.68–122</strong>），闖關賺 1★～5★ 華麗裝備與 2% 隱藏盲盒！
+                100% 依安坑國小康軒五上課本編排（<strong>自然第3~4單元</strong>、<strong>社會第3~4單元</strong>），支援<strong>勾選老師已教進度</strong>＋<strong>四選項等長防猜題</strong>，真懂才過關！
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;">
                 <button class="candy-btn rainbow sm" onclick="app.switchTab('blindbox')">🎁 抽盲盒 (2%隱藏)</button>
@@ -150,14 +150,14 @@
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button id="stab-science" class="candy-btn sm" onclick="app.setStagesSubject('science')">🧪 自然科學 第3~4單元 (30關)</button>
-              <button id="stab-social" class="candy-btn sm" onclick="app.setStagesSubject('social')">🗺️ 社會 第3~5單元 (30關)</button>
+              <button id="stab-social" class="candy-btn sm" onclick="app.setStagesSubject('social')">🗺️ 社會 第3~4單元 (30關)</button>
             </div>
           </div>
 
           <div id="stages-unit-filters" class="unit-pills-row"></div>
 
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-            <input id="stages-search-input" class="eggy-input" style="max-width:380px;" type="text" placeholder="🔍 搜尋課本重點或頁碼（例如：北極星、生鏽、三合土、新港文書、p.108）..." oninput="app.setStagesSearch(this.value)" />
+            <input id="stages-search-input" class="eggy-input" style="max-width:380px;" type="text" placeholder="🔍 搜尋課本重點或頁碼（例如：北極星、生鏽、稜堡、新港文書、p.108）..." oninput="app.setStagesSearch(this.value)" />
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <div id="stages-status-filters" class="unit-pills-row"></div>
               <button class="candy-btn rainbow sm" onclick="app.launchMockExam(app.stagesSubject)">📝 直接考 20 題期末模擬考！</button>
@@ -459,8 +459,8 @@
     </nav>
   </div>
 
-  <script src="data/curriculum.js"></script>
-  <script src="data/catalog_and_svg.js"></script>
-  <script src="app.js"></script>
+  <script src="data/curriculum.js?v=20261221"></script>
+  <script src="data/catalog_and_svg.js?v=20261221"></script>
+  <script src="app.js?v=20261221"></script>
 </body>
 </html>
