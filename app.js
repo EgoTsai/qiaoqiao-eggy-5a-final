@@ -1,6 +1,6 @@
 // =============================================================================
 // 喬喬的粉紅蛋仔・五上自然＆社會期末 85+ 衝刺學園 (Landscape Tablet Engine)
-// Natural Science Ch.3-4 (30 Stages / 90 Qs) + Social Studies Ch.3-5 (30 Stages / 90 Qs)
+// Natural Science Ch.3-4 (30 Stages / 90 Qs) + Social Studies Ch.3-4 (30 Stages / 90 Qs)
 // + 20-Q 100-Point Final Mock Exams + Topic Mastery Diagnosis + 706 Items + 2% Hidden Blind Box
 // =============================================================================
 
@@ -873,8 +873,28 @@
     showQHint() {
       sfx.pop();
       const qObj = this.activeStage.questions[this.qIdx];
+      const sub = C.subjects[this.activeStage.subKey];
+      const st = sub ? sub.stages.find(x => x.topicKey === qObj.t) : null;
+      const topic = st ? st.topicShort : "本課重點";
+      const pageLabel = qObj.p ? `課本 ${qObj.p}` : "課本重點";
+      const ans = (qObj.opts && qObj.opts[qObj.ans]) || "";
+      const tokens = ans.split(/[、，。；：（()）\s—\-→➔＆&與和的比及或]+/).filter(w => w.length >= 2);
+      const clue = (qObj.exp || "").replace(/^課本\s*p\.\d+(?:~\d+)?\s*[^：！!]*[：！!]\s*/, "");
+      let masked = clue;
+      tokens.forEach(w => { masked = masked.split(w).join("〇〇"); });
+      masked = masked.replace(/「[^」]{1,12}」/g, m => {
+        const inner = m.slice(1, -1);
+        return (inner.length >= 2 && ans.includes(inner)) ? "「〇〇」" : m;
+      }).replace(/(〇〇)+/g, "〇〇");
+      const ansChars = [...new Set(ans.replace(/[^\u4e00-\u9fff]/g, ""))];
+      const hitRatio = ansChars.length ? ansChars.filter(ch => masked.includes(ch)).length / ansChars.length : 0;
       const el = document.getElementById("q-hint");
-      el.textContent = `💡 課本重點提示：${qObj.exp.slice(0, Math.min(28, qObj.exp.length))}……仔細比對選項喔！`;
+      if (hitRatio >= 0.65 || masked.length < 8) {
+        el.textContent = `💡 考點提示（${pageLabel}｜${topic}）：想想「${topic}」的課本重點，先用刪去法把明顯不符的選項刪掉喔！`;
+      } else {
+        const shortClue = masked.length > 46 ? `${masked.slice(0, 46)}…` : masked;
+        el.textContent = `💡 提示（${pageLabel}｜${topic}）：${shortClue}`;
+      }
       el.classList.remove("hidden-el");
     }
 
@@ -996,6 +1016,15 @@
         if (this.p3Matched >= this.activeStage.matchPairs.length) setTimeout(() => this.finishStage(), 380);
       } else {
         sfx.wrong();
+        const lb = document.getElementById(`m-l-${this.p3SelLeft}`);
+        const rb = document.getElementById(`m-r-${id}`);
+        [lb, rb].forEach(b => {
+          if (!b) return;
+          b.classList.remove("wrong-flash");
+          void b.offsetWidth;
+          b.classList.add("wrong-flash");
+          setTimeout(() => b.classList.remove("wrong-flash"), 420);
+        });
       }
     }
 
@@ -1609,7 +1638,7 @@
         id: 0,
         meta: { chapter: "錯題大掃除", topicShort: "弱點特訓", page: "錯題本", title: "喬喬的 85+ 錯題大掃除特訓" },
         cards: [],
-        questions: this.state.mistakesCh3.slice(0, 10).map(m => ({ mistakeId: m.id, t: m.t, p: m.p, q: m.q, opts: m.opts, ans: m.ans, exp: m.exp })),
+        questions: this.state.mistakesCh3.slice(0, 10).map(m => ({ ...this.shuffleOpts(m), mistakeId: m.id })),
         matchPairs: []
       };
       this.qIdx = 0; this.qScore = 0; this.qCombo = 0; this.stageSec = 0;

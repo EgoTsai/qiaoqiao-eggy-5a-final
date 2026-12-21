@@ -115,12 +115,12 @@ body::before {
   cursor: pointer;
   text-align: left;
   min-width: 0;
-  flex-shrink: 0;
+  flex: 0 1 auto;
 }
 
 .header-avatar-ring {
-  width: clamp(44px, 4.4vw, 54px);
-  height: clamp(44px, 4.4vw, 54px);
+  width: clamp(40px, 4.2vw, 54px);
+  height: clamp(40px, 4.2vw, 54px);
   border-radius: 50%;
   background: linear-gradient(135deg, #ff9cd0, #ffe38e, #ff7eb8);
   padding: 2.5px;
@@ -131,17 +131,23 @@ body::before {
 .brand-btn:hover .header-avatar-ring { transform: scale(1.08) rotate(-4deg); }
 
 .brand-title {
-  font-size: clamp(14.5px, 1.65vw, 19px);
+  font-size: clamp(14px, 1.55vw, 19px);
   font-weight: 900;
   margin: 0;
   line-height: 1.15;
   color: var(--ink-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .brand-sub {
   font-size: clamp(10.5px, 1.05vw, 12px);
   font-weight: 800;
   color: var(--pink-deep);
   margin: 2px 0 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Inline Landscape Tablet Nav Pills */
@@ -258,17 +264,35 @@ body::before {
   align-items: start;
 }
 
-/* Tablet Landscape Breakpoints (iPad 1024x768, Air 1180x820, Pro 1366x1024, Android Tablets) */
+/* Tablet Portrait & Landscape Breakpoints (768x1024, 820x1180, 1024x768, 1180x820, 1280x800, 1366+) */
 @media (min-width: 780px) {
-  .tablet-nav { display: flex; }
-  .mobile-bottom-nav { display: none !important; }
-  .main-container { padding-bottom: 24px; }
   .landscape-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quiz-split-arena { grid-template-columns: 42% minmax(0, 1fr); }
   .wardrobe-layout { grid-template-columns: 350px minmax(0, 1fr); }
   .blindbox-layout { grid-template-columns: 380px minmax(0, 1fr); }
   .wardrobe-stage-sticky { position: sticky; top: 82px; }
+}
+
+/* Switch bottom nav -> single-row top nav only when width >= 1000px so 820px portrait & 1024-1280px landscape tablets NEVER clip */
+@media (min-width: 1000px) {
+  .tablet-nav { display: flex; }
+  .mobile-bottom-nav { display: none !important; }
+  .main-container { padding-bottom: 24px; }
+}
+
+/* Compact header pills & hide redundant subtitle on 1000px~1359px tablets (1024, 1180, 1280) so all nav & stat buttons fit cleanly */
+@media (min-width: 1000px) and (max-width: 1359px) {
+  .header-inner { padding: 8px 14px; gap: 8px; }
+  .brand-btn { gap: 8px; }
+  .header-avatar-ring { width: 40px; height: 40px; }
+  .brand-title { font-size: clamp(13.5px, 1.3vw, 16px); }
+  .brand-sub { display: none; }
+  .tablet-nav { gap: 5px; }
+  .nav-pill-btn { font-size: clamp(11.5px, 1.08vw, 13px); padding: 6px clamp(8px, 0.9vw, 12px); gap: 4px; }
+  .header-stats { gap: 5px; }
+  .stat-pill { font-size: 12px; padding: 5px 8px; }
+  .stat-pill.icon-only { padding: 5px 8px; }
 }
 
 @media (min-width: 1080px) {
@@ -817,6 +841,7 @@ body::before {
 }
 .match-btn.selected { border-color: var(--pink-main); background: #fff0f7; transform: scale(1.02); }
 .match-btn.matched { border-color: var(--mint-accent); background: #e8fff7; color: #0c7a5f; opacity: 0.72; }
+.match-btn.wrong-flash { border-color: #ff4a85; background: #ffe8f0; color: #b81d4a; animation: matchShake 0.36s ease; }
 
 /* Portrait fallback bottom nav (for narrow screens < 780px) */
 .mobile-bottom-nav {
@@ -894,6 +919,7 @@ body::before {
 @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
 @keyframes hiddenCardDrop { 0% { opacity: 0; transform: scale(0.45) rotate(-8deg); } 70% { opacity: 1; transform: scale(1.05) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0deg); } }
+@keyframes matchShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 50% { transform: translateX(6px); } 75% { transform: translateX(-4px); } }
 
 .svg-spin-slow { transform-origin: 80px 80px; animation: spinSlow 16s linear infinite; }
 .hidden-el { display: none !important; }
@@ -920,15 +946,18 @@ body::before {
 .taught-chips-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 7px;
 }
 .taught-chip {
   border: 1.5px solid #d5e8e1;
   background: #ffffff;
   color: #8b7b88;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
-  padding: 4px 9px;
+  padding: 7px 11px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.14s ease;
