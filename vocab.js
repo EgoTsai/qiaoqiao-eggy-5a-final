@@ -1,6 +1,6 @@
 // =============================================================================
-// 喬喬的小五～國三・每日 20 英文日常單字＆生活用語模組 (VocabModule)
-// 30 天 × 每天 20 個 = 600 個（小五→小六→國一→國二→國三）｜美式真人 MP3＋閃卡＋20題防猜測驗＋積木拼字
+// 喬喬的小四日常～國一基礎・每日 20 英文單字＆生活用語模組 (VocabModule)
+// 30 天 × 每天 20 個 = 600 個（小四→小五→小六→國一）｜美式真人 MP3＋閃卡＋20題防猜測驗＋積木拼字
 // 與粉紅蛋仔學園共用蛋幣、盲盒、衣櫥寶箱與跨裝置備份！
 // =============================================================================
 
@@ -209,7 +209,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
           activeAudio.pause();
           activeAudio.currentTime = 0;
         }
-        const a = new Audio(w.audio + "?v=20261223b");
+        const a = new Audio(w.audio + "?v=20261224");
         a.playbackRate = slow ? 0.72 : 1.0;
         if ("preservesPitch" in a) a.preservesPitch = true;
         activeAudio = a;
@@ -299,15 +299,15 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
           <div class="vocab-home-grid">
             <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                <span class="tier-badge ${doneToday ? "tier-5" : "tier-4"}">${doneToday ? "🏆 今日 20 單字已達標！" : "🔤 小五～國三・每日 20 日常單字＆生活用語"}</span>
+                <span class="tier-badge ${doneToday ? "tier-5" : "tier-4"}">${doneToday ? "🏆 今日 20 單字已達標！" : "🔤 小四日常～國一基礎・每日 20 單字＆生活用語"}</span>
                 <span class="tier-badge tier-3">🔥 連續 ${vs.streak || 0} 天</span>
                 <span class="tier-badge tier-2">📚 累計 ${totalLearned} / 600 個</span>
               </div>
               <strong style="font-size:calc(17px * var(--font-scale));color:#2c3a67;">
-                🔤 喬喬的英文每日 20 單字＆生活用語館（小五→國三）
+                🔤 喬喬的英文每日 20 單字＆生活用語館（小四→國一）
               </strong>
               <div style="font-size:12.5px;color:#526187;font-weight:700;line-height:1.45;">
-                目前進度：<strong>Day ${dayObj.day} ${dayObj.emoji} ${dayObj.theme}</strong>（${dayObj.grade}・本課已背 ${dayLearned}/20 個）。小五到國三循序升級，每天完成 20 個即領 <strong>+150 🪙 蛋幣＋4★寶箱</strong>！
+                目前進度：<strong>Day ${dayObj.day} ${dayObj.emoji} ${dayObj.theme}</strong>（${dayObj.grade}・本課已背 ${dayLearned}/20 個）。小四到國一循序銜接，每天完成 20 個即領 <strong>+150 🪙 蛋幣＋4★寶箱</strong>！
               </div>
               <div>
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:#415687;margin-bottom:4px;">
@@ -474,11 +474,10 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
 
       const levelsMeta = (V.meta && V.meta.levels) || [
         { id: "ALL", label: "全部 30 天" },
-        { id: "G5", label: "🟢 小五 (Day 1-6)" },
-        { id: "G6", label: "🔵 小六 (Day 7-12)" },
-        { id: "G7", label: "🟣 國一 (Day 13-18)" },
-        { id: "G8", label: "🟠 國二 (Day 19-24)" },
-        { id: "G9", label: "🔴 國三 (Day 25-30)" }
+        { id: "G4", label: "🟢 小四日常 (Day 1-7)" },
+        { id: "G5", label: "🔵 小五日常 (Day 8-15)" },
+        { id: "G6", label: "🟣 小六進階 (Day 16-22)" },
+        { id: "G7", label: "🟠 國一基礎 (Day 23-30)" }
       ];
       const filteredDays = this.levelFilter === "ALL"
         ? V.days
@@ -532,7 +531,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
               </div>
               <div style="min-width:0;flex:1;">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                  <span class="tier-badge ${todayCnt >= 20 ? "tier-5" : "tier-4"}">${todayCnt >= 20 ? "🎉 今日 20 單字已達標！" : "🎯 小五～國三・每日 20 個單字＆生活用語"}</span>
+                  <span class="tier-badge ${todayCnt >= 20 ? "tier-5" : "tier-4"}">${todayCnt >= 20 ? "🎉 今日 20 單字已達標！" : "🎯 小四日常～國一基礎・每日 20 個單字＆生活用語"}</span>
                   <span class="tier-badge tier-3">🔥 連續 ${vs.streak || 0} 天</span>
                   <span class="tier-badge tier-2">📚 已背 ${totalLearned} / 600 個</span>
                 </div>
