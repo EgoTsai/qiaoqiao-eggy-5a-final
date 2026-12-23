@@ -862,17 +862,18 @@ body::before {
   border: none;
   background: transparent;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 900;
   color: var(--ink-light);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 5px 10px;
+  padding: 5px 5px;
   border-radius: 14px;
   cursor: pointer;
   position: relative;
+  min-width: 0;
 }
 .mob-nav-btn .ico { font-size: 19px; line-height: 1; }
 .mob-nav-btn.active { background: #ffeaf5; color: var(--pink-deep); }
@@ -974,4 +975,351 @@ body::before {
 .mastery-pill.is-untaught {
   opacity: 0.48;
   border-style: dashed;
+}
+
+/* =========================================================================
+   ELEMENTARY DAILY 20-WORD ENGLISH VOCABULARY UNIT
+   ========================================================================= */
+.subject-card.vocab {
+  border-color: #8fd4ff;
+  background: linear-gradient(145deg, #ffffff 0%, #f0f9ff 52%, #fff2f9 100%);
+}
+.vocab-home-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: center;
+}
+@media (min-width: 820px) {
+  .vocab-home-grid { grid-template-columns: minmax(0, 1.55fr) minmax(240px, 0.85fr); }
+}
+.vocab-home-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vocab-hero-card {
+  background: linear-gradient(140deg, #f2faff 0%, #ffffff 48%, #fff3fa 100%);
+  border-color: #9ed8ff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vocab-top-split {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .vocab-top-split { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); }
+}
+.vocab-buddy-ring {
+  width: clamp(74px, 8vw, 94px);
+  height: clamp(74px, 8vw, 94px);
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #eaf6ff 72%, #fff0f7 100%);
+  border: 3px solid #96d4ff;
+  padding: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  animation: eggyFloat 3s ease-in-out infinite;
+}
+.vocab-day-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #cce8ff;
+  border-radius: 18px;
+  padding: 10px 12px;
+}
+.vocab-days-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px 2px;
+}
+@media (min-width: 680px) { .vocab-days-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1020px) { .vocab-days-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.vocab-day-tile {
+  text-align: left;
+  font-family: inherit;
+  background: #ffffff;
+  border: 2px solid #d5eaff;
+  border-radius: 14px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.vocab-day-tile:hover { border-color: #ff69b0; transform: translateY(-1px); }
+.vocab-day-tile.active { border-color: #ff5ba7; background: #fff0f7; box-shadow: 0 0 0 2px rgba(255, 91, 167, 0.22); }
+.vocab-day-tile.passed { border-color: #6ce0be; background: #f2fffb; }
+
+.vocab-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 680px) {
+  .vocab-mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.vocab-mode-btn {
+  font-family: inherit;
+  text-align: left;
+  background: #ffffff;
+  border: 2.5px solid #ffd0e7;
+  border-radius: 18px;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: var(--ink-dark);
+  box-shadow: 0 4px 0 #f7c2de;
+  transition: all 0.15s ease;
+}
+.vocab-mode-btn > span { font-size: 24px; line-height: 1; flex-shrink: 0; }
+.vocab-mode-btn strong { display: block; font-size: calc(14px * var(--font-scale)); font-weight: 900; }
+.vocab-mode-btn small { display: block; font-size: 11.5px; color: var(--ink-mid); font-weight: 700; margin-top: 1px; }
+.vocab-mode-btn:hover { transform: translateY(-1px); background: #fff5fa; }
+.vocab-mode-btn.active {
+  background: linear-gradient(135deg, #ff5da8 0%, #ff93c4 100%);
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 5px 0 #cb2d78, 0 10px 20px rgba(255, 93, 168, 0.30);
+}
+.vocab-mode-btn.active small { color: rgba(255, 255, 255, 0.92); }
+
+/* 20-dot progress strip */
+.vocab-dots-strip {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (min-width: 860px) {
+  .vocab-dots-strip { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+}
+.vocab-dot {
+  font-family: inherit;
+  height: 32px;
+  border-radius: 10px;
+  border: 2px solid #ffd2e8;
+  background: #ffffff;
+  color: #8a6486;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.12s ease;
+}
+.vocab-dot.done { background: #e8fff7; border-color: #35d9b4; color: #0a785c; }
+.vocab-dot.weak { background: #fff7db; border-color: #ffc23d; color: #9c5b00; }
+.vocab-dot.active {
+  background: linear-gradient(135deg, #ff5da8, #ff8ec5);
+  border-color: #ffffff;
+  color: #ffffff;
+  transform: scale(1.08);
+  box-shadow: 0 3px 10px rgba(255, 93, 168, 0.38);
+}
+
+/* Interactive Flashcard Stage */
+.vocab-flashcard-stage {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: stretch;
+}
+@media (min-width: 780px) {
+  .vocab-flashcard-stage { grid-template-columns: 1fr 1.15fr; }
+}
+.vocab-fc-left {
+  background: linear-gradient(155deg, #ffffff 0%, #f0f9ff 100%);
+  border: 2.5px solid #b5dfff;
+  border-radius: 24px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+.vocab-fc-emoji { font-size: clamp(48px, 6vw, 66px); line-height: 1.05; }
+.vocab-fc-word {
+  font-size: clamp(32px, 4.4vw, 48px);
+  font-weight: 900;
+  color: #24335e;
+  letter-spacing: 0.6px;
+  line-height: 1.1;
+}
+.vocab-fc-phonics {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 800;
+  color: #5b6d96;
+}
+.vocab-audio-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 6px;
+}
+
+.vocab-fc-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+}
+.vocab-meaning-box {
+  background: #ffffff;
+  border: 2.5px solid #ffc9e4;
+  border-radius: 20px;
+  padding: 16px 18px;
+}
+.vocab-zh-big {
+  font-size: clamp(24px, 3.2vw, 34px);
+  font-weight: 900;
+  color: #d62d7a;
+  margin-top: 3px;
+}
+.vocab-example-box {
+  background: #f7fbff;
+  border: 2px solid #cbe5ff;
+  border-radius: 20px;
+  padding: 14px 16px;
+}
+.vocab-meaning-hidden {
+  flex: 1;
+  min-height: 180px;
+  background: linear-gradient(145deg, #fff4fa, #ffffff);
+  border: 2.5px dashed #ff94c8;
+  border-radius: 22px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: center;
+}
+
+.vocab-card-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 680px) {
+  .vocab-card-actions { grid-template-columns: 0.8fr 1.1fr 1.35fr; }
+}
+
+/* 20-Word Quick Overview Grid */
+.vocab-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 720px) { .vocab-overview-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .vocab-overview-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+.vocab-mini-chip {
+  font-family: inherit;
+  background: #ffffff;
+  border: 2px solid #ffd8ec;
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 7px;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.13s ease;
+}
+.vocab-mini-chip:hover { border-color: #ff69b0; background: #fff5fa; }
+.vocab-mini-chip.done { border-color: #6ce0be; background: #f2fffb; }
+.vocab-mini-chip.active { border-color: #ff5ba7; box-shadow: 0 0 0 2px rgba(255, 91, 167, 0.25); }
+.vocab-mini-chip .mini-em { grid-column: 1; grid-row: 1 / span 2; font-size: 20px; }
+.vocab-mini-chip .mini-en { grid-column: 2; grid-row: 1; font-size: 13.5px; font-weight: 900; color: #2b355e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vocab-mini-chip .mini-zh { grid-column: 2; grid-row: 2; font-size: 11.5px; font-weight: 800; color: #7e5b7d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vocab-mini-chip .mini-st { grid-column: 3; grid-row: 1 / span 2; font-size: 13px; font-weight: 900; color: #11aa86; }
+
+/* Letter-Tile Spelling Builder */
+.spell-slots-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 4px;
+}
+.spell-slot {
+  font-family: 'Fredoka', sans-serif;
+  width: clamp(38px, 6.2vw, 52px);
+  height: clamp(44px, 7vw, 56px);
+  border-radius: 14px;
+  border: 2.5px dashed #ffb0d8;
+  background: #ffffff;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+  color: #2b355e;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.14s ease;
+}
+.spell-slot.filled {
+  border-style: solid;
+  border-color: #ff69b0;
+  background: #fff1f8;
+  color: #c92a76;
+  box-shadow: 0 3px 0 #f4b6d6;
+}
+.spell-slot.solved {
+  border-style: solid;
+  border-color: #22c598;
+  background: #e8fff7;
+  color: #087255;
+  box-shadow: 0 3px 0 #7ce8c8;
+}
+
+.spell-tiles-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 620px;
+}
+.spell-tile {
+  font-family: 'Fredoka', sans-serif;
+  width: clamp(42px, 6.6vw, 54px);
+  height: clamp(46px, 7.2vw, 56px);
+  border-radius: 15px;
+  border: 2.5px solid #ffffff;
+  background: linear-gradient(145deg, #5cc4ff, #38dbb4);
+  color: #ffffff;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #149680, 0 6px 14px rgba(56, 219, 180, 0.28);
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.spell-tile:active:not(:disabled) { transform: translateY(3px) scale(0.95); }
+.spell-tile.used {
+  opacity: 0.25;
+  transform: scale(0.9);
+  cursor: default;
+  box-shadow: none;
 }

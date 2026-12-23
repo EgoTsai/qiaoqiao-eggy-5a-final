@@ -181,6 +181,7 @@
       this.stageSec = 0;
       this.timerHandle = null;
       this.playMode = "stage"; // "stage" | "mock" | "mistake"
+      this.vocab = null;
     }
 
     getDefaultOwned() {
@@ -284,8 +285,15 @@
     init() {
       fx.init();
       if (this.state.largeFont) document.body.classList.add("font-large");
+      this.vocab = window.createVocabModule ? window.createVocabModule(this, sfx, fx, E) : null;
+      if (this.vocab) this.vocab.ensureState();
       this.updateHeader();
       this.switchTab("home");
+    }
+
+    openVocab(mode = "cards", dayNum = null) {
+      this.switchTab("vocab");
+      if (this.vocab) this.vocab.open(mode, dayNum);
     }
 
     toggleSound() {
@@ -381,11 +389,11 @@
       if (this.currentTab === "play" && tab !== "play") this.stopTimer();
       this.currentTab = tab;
 
-      ["home", "stages", "play", "blindbox", "wardrobe", "mistakes"].forEach(v => {
+      ["home", "stages", "vocab", "play", "blindbox", "wardrobe", "mistakes"].forEach(v => {
         const sec = document.getElementById(`view-${v}`);
         if (sec) sec.classList.toggle("active", v === tab);
       });
-      ["home", "stages", "blindbox", "wardrobe", "mistakes"].forEach(v => {
+      ["home", "stages", "vocab", "blindbox", "wardrobe", "mistakes"].forEach(v => {
         const d = document.getElementById(`nav-d-${v}`);
         const m = document.getElementById(`nav-m-${v}`);
         if (d) d.classList.toggle("active", v === tab);
@@ -394,6 +402,7 @@
 
       if (tab === "home") this.renderHome();
       else if (tab === "stages") this.renderStagesView();
+      else if (tab === "vocab" && this.vocab) this.vocab.render();
       else if (tab === "blindbox") this.renderBlindBox();
       else if (tab === "wardrobe") this.renderWardrobe();
       else if (tab === "mistakes") this.renderMistakesView();
@@ -591,6 +600,8 @@
             </div>
           </div>`;
       }).join("");
+
+      if (this.vocab) this.vocab.renderHomeWidget();
     }
 
     // =========================================================================
@@ -1670,6 +1681,7 @@
         const parsed = JSON.parse(decodeURIComponent(escape(atob(raw))));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         this.state = this.loadState();
+        if (this.vocab) this.vocab.ensureState();
         this.saveState();
         this.renderMistakesView();
         sfx.starFanfare(5);
