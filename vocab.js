@@ -1,6 +1,6 @@
 // =============================================================================
-// 喬喬的國小六年級以下・每日 20 英文單字特訓模組 (VocabModule)
-// 30 天 × 每天 20 字 = 600 核心單字｜美式真人 MP3 發音＋慢速播放＋閃卡＋20題防猜測驗＋字母拼字
+// 喬喬的小五～國三・每日 20 英文日常單字＆生活用語模組 (VocabModule)
+// 30 天 × 每天 20 個 = 600 個（小五→小六→國一→國二→國三）｜美式真人 MP3＋閃卡＋20題防猜測驗＋積木拼字
 // 與粉紅蛋仔學園共用蛋幣、盲盒、衣櫥寶箱與跨裝置備份！
 // =============================================================================
 
@@ -69,7 +69,20 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
     const vs = Object.assign({}, def, raw || {});
     if (typeof vs.currentDay !== "number" || vs.currentDay < 1 || vs.currentDay > V.days.length) vs.currentDay = 1;
     if (!vs.learnedWords || typeof vs.learnedWords !== "object") vs.learnedWords = {};
+    // Keep only IDs valid in current G5-G9 600-word bank
+    const cleanLearned = {};
+    Object.keys(vs.learnedWords).forEach(id => {
+      if (WORD_BY_ID[id]) cleanLearned[id] = vs.learnedWords[id];
+    });
+    vs.learnedWords = cleanLearned;
+
     if (!vs.dailyCounts || typeof vs.dailyCounts !== "object") vs.dailyCounts = {};
+    Object.keys(vs.dailyCounts).forEach(dk => {
+      vs.dailyCounts[dk] = Array.isArray(vs.dailyCounts[dk])
+        ? vs.dailyCounts[dk].filter(id => Boolean(WORD_BY_ID[id]))
+        : [];
+    });
+
     if (!vs.dailyRewardClaimed || typeof vs.dailyRewardClaimed !== "object") vs.dailyRewardClaimed = {};
     if (!vs.dayBestScore || typeof vs.dayBestScore !== "object") vs.dayBestScore = {};
     if (!vs.dayQuizPassed || typeof vs.dayQuizPassed !== "object") vs.dayQuizPassed = {};
@@ -108,6 +121,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
     constructor() {
       this.mode = "cards"; // "cards" | "quiz" | "spell"
       this.showAllDays = false;
+      this.levelFilter = "ALL"; // "ALL" | "G5" | "G6" | "G7" | "G8" | "G9"
       this.reviewWeakMode = false;
 
       // Flashcard state
@@ -195,7 +209,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
           activeAudio.pause();
           activeAudio.currentTime = 0;
         }
-        const a = new Audio(w.audio + "?v=20261223");
+        const a = new Audio(w.audio + "?v=20261223b");
         a.playbackRate = slow ? 0.72 : 1.0;
         if ("preservesPitch" in a) a.preservesPitch = true;
         activeAudio = a;
@@ -285,15 +299,15 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
           <div class="vocab-home-grid">
             <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
               <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-                <span class="tier-badge ${doneToday ? "tier-5" : "tier-4"}">${doneToday ? "🏆 今日 20 單字已達標！" : "🔤 國小六年級以下・每日必背 20 字"}</span>
+                <span class="tier-badge ${doneToday ? "tier-5" : "tier-4"}">${doneToday ? "🏆 今日 20 單字已達標！" : "🔤 小五～國三・每日 20 日常單字＆生活用語"}</span>
                 <span class="tier-badge tier-3">🔥 連續 ${vs.streak || 0} 天</span>
-                <span class="tier-badge tier-2">📚 累計 ${totalLearned} / 600 字</span>
+                <span class="tier-badge tier-2">📚 累計 ${totalLearned} / 600 個</span>
               </div>
               <strong style="font-size:calc(17px * var(--font-scale));color:#2c3a67;">
-                🔤 喬喬的英文每日 20 單字特訓館（美式真人發音）
+                🔤 喬喬的英文每日 20 單字＆生活用語館（小五→國三）
               </strong>
               <div style="font-size:12.5px;color:#526187;font-weight:700;line-height:1.45;">
-                目前進度：<strong>Day ${dayObj.day} ${dayObj.emoji} ${dayObj.theme}</strong>（${dayObj.grade}・本課已背 ${dayLearned}/20 字）。每天完成 20 字即可領 <strong>+150 🪙 蛋幣＋4★衣櫥寶箱</strong>！
+                目前進度：<strong>Day ${dayObj.day} ${dayObj.emoji} ${dayObj.theme}</strong>（${dayObj.grade}・本課已背 ${dayLearned}/20 個）。小五到國三循序升級，每天完成 20 個即領 <strong>+150 🪙 蛋幣＋4★寶箱</strong>！
               </div>
               <div>
                 <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;color:#415687;margin-bottom:4px;">
@@ -373,6 +387,30 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
       this.render();
     }
 
+    setLevelFilter(lvl) {
+      sfx.pop();
+      this.levelFilter = lvl;
+      this.showAllDays = true;
+      // Also jump to first day of selected level if current day isn't in that level
+      if (lvl !== "ALL") {
+        const vs = this.ensureState();
+        const curObj = DAY_BY_NUM[vs.currentDay];
+        if (!curObj || curObj.level !== lvl) {
+          const first = V.days.find(d => d.level === lvl);
+          if (first) {
+            vs.currentDay = first.day;
+            this.reviewWeakMode = false;
+            this.cardIdx = 0;
+            this.meaningRevealed = false;
+            app.saveState();
+            if (this.mode === "quiz") this.initQuiz();
+            else if (this.mode === "spell") this.initSpell();
+          }
+        }
+      }
+      this.render();
+    }
+
     startWeakReview() {
       const vs = this.ensureState();
       if (vs.weakWords.length === 0) {
@@ -434,16 +472,37 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
         return `<option value="${d.day}" ${d.day === vs.currentDay ? "selected" : ""}>${mark} Day ${String(d.day).padStart(2, "0")}｜${d.emoji} ${d.theme}（${cnt}/20・${d.grade}）</option>`;
       }).join("");
 
+      const levelsMeta = (V.meta && V.meta.levels) || [
+        { id: "ALL", label: "全部 30 天" },
+        { id: "G5", label: "🟢 小五 (Day 1-6)" },
+        { id: "G6", label: "🔵 小六 (Day 7-12)" },
+        { id: "G7", label: "🟣 國一 (Day 13-18)" },
+        { id: "G8", label: "🟠 國二 (Day 19-24)" },
+        { id: "G9", label: "🔴 國三 (Day 25-30)" }
+      ];
+      const filteredDays = this.levelFilter === "ALL"
+        ? V.days
+        : V.days.filter(d => d.level === this.levelFilter);
+
+      const levelBarHtml = `
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <span style="font-size:11.5px;font-weight:900;color:#4f5e88;">🎓 程度跳級：</span>
+          ${levelsMeta.map(lv => `
+            <button type="button" class="chip-btn ${lv.id === "ALL" ? "sky" : "pink"} ${this.levelFilter === lv.id ? "active" : ""}" onclick="app.vocab.setLevelFilter('${lv.id}')">
+              ${lv.label}
+            </button>`).join("")}
+        </div>`;
+
       const allDaysHtml = this.showAllDays ? `
         <div class="vocab-days-grid">
-          ${V.days.map(d => {
+          ${filteredDays.map(d => {
             const cnt = d.words.filter(w => vs.learnedWords[w.id]).length;
             const passed = Boolean(vs.dayQuizPassed[d.day]);
             const active = !this.reviewWeakMode && d.day === vs.currentDay;
             return `
               <button type="button" class="vocab-day-tile ${active ? "active" : ""} ${passed ? "passed" : ""}" onclick="app.vocab.selectDay(${d.day})">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                  <span style="font-size:11px;font-weight:900;color:#2b72b8;">Day ${d.day}</span>
+                  <span style="font-size:11px;font-weight:900;color:#2b72b8;">Day ${d.day} · ${d.level}</span>
                   <span style="font-size:11px;font-weight:900;color:${passed ? "#0e9f76" : "#df3a89"};">${passed ? "✅ 過關" : `${cnt}/20`}</span>
                 </div>
                 <div style="font-size:13px;font-weight:900;color:#33223e;margin-top:2px;">${d.emoji} ${d.theme}</div>
@@ -473,9 +532,9 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
               </div>
               <div style="min-width:0;flex:1;">
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                  <span class="tier-badge ${todayCnt >= 20 ? "tier-5" : "tier-4"}">${todayCnt >= 20 ? "🎉 今日 20 單字已達標！" : "🎯 每日目標：20 個國小英文單字"}</span>
+                  <span class="tier-badge ${todayCnt >= 20 ? "tier-5" : "tier-4"}">${todayCnt >= 20 ? "🎉 今日 20 單字已達標！" : "🎯 小五～國三・每日 20 個單字＆生活用語"}</span>
                   <span class="tier-badge tier-3">🔥 連續 ${vs.streak || 0} 天</span>
-                  <span class="tier-badge tier-2">📚 已背 ${totalLearned} / 600 字</span>
+                  <span class="tier-badge tier-2">📚 已背 ${totalLearned} / 600 個</span>
                 </div>
                 <h2 style="margin:6px 0 3px;font-size:clamp(17px,2vw,22px);font-weight:900;color:#2b355e;">
                   ${this.reviewWeakMode
@@ -513,6 +572,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
               </div>
             </div>
           </div>
+          ${levelBarHtml}
           ${allDaysHtml}
         </div>
 
@@ -650,7 +710,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
               <div class="vocab-fc-emoji">${w.emoji}</div>
               <div class="vocab-fc-word">${escHtml(w.w)}</div>
               <div class="vocab-fc-phonics">
-                <span class="tier-badge tier-1">${escHtml(w.pos)}</span>
+                <span class="tier-badge ${w.pos === "生活用語" ? "tier-4" : "tier-1"}">${w.pos === "生活用語" ? "💬 生活用語" : escHtml(w.pos)}</span>
                 <span>${escHtml(w.kk)}</span>
               </div>
               <div class="vocab-audio-row">
@@ -1016,10 +1076,11 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
       this.spellSolved = false;
       const w = this.spellWords[idx];
       if (!w) return;
-      const chars = w.w.toLowerCase().split("");
-      this.spellTiles = shuffleArr(chars.map((ch, i) => ({ tid: i, ch, used: false })));
-      // Ensure shuffled tiles don't accidentally stay identical to word (when length > 2)
-      if (chars.length > 2 && this.spellTiles.map(t => t.ch).join("") === chars.join("")) {
+      // Extract only English letters (a-z) for tapping; spaces & apostrophes are displayed automatically!
+      const lettersOnly = w.w.toLowerCase().replace(/[^a-z]/g, "").split("");
+      this.spellTarget = lettersOnly.join("");
+      this.spellTiles = shuffleArr(lettersOnly.map((ch, i) => ({ tid: i, ch, used: false })));
+      if (lettersOnly.length > 2 && this.spellTiles.map(t => t.ch).join("") === this.spellTarget) {
         [this.spellTiles[0], this.spellTiles[1]] = [this.spellTiles[1], this.spellTiles[0]];
       }
       this.spellAnswer = [];
@@ -1061,8 +1122,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
       if (this.spellSolved || this.spellFinished) return;
       const w = this.spellWords[this.spellIdx];
       if (!w) return;
-      const target = w.w.toLowerCase();
-      // Keep only the correct prefix
+      const target = this.spellTarget || w.w.toLowerCase().replace(/[^a-z]/g, "");
       let keep = 0;
       while (keep < this.spellAnswer.length && this.spellAnswer[keep].ch === target[keep]) keep++;
       while (this.spellAnswer.length > keep) {
@@ -1082,7 +1142,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
     checkSpellProgress() {
       const w = this.spellWords[this.spellIdx];
       if (!w) return;
-      const target = w.w.toLowerCase();
+      const target = this.spellTarget || w.w.toLowerCase().replace(/[^a-z]/g, "");
       if (this.spellAnswer.length === target.length) {
         const typed = this.spellAnswer.map(t => t.ch).join("");
         if (typed === target) {
@@ -1170,15 +1230,26 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
 
       if (!this.spellWords.length) this.initSpell();
       const w = this.spellWords[this.spellIdx];
-      const targetLen = w.w.length;
+      const targetLetters = this.spellTarget || w.w.toLowerCase().replace(/[^a-z]/g, "");
+      const targetLen = targetLetters.length;
       const pct = Math.round(((this.spellIdx + 1) / this.spellWords.length) * 100);
 
-      const slotsHtml = Array.from({ length: targetLen }, (_, i) => {
-        const picked = this.spellAnswer[i];
-        return `
-          <button type="button" class="spell-slot ${picked ? "filled" : ""} ${this.spellSolved ? "solved" : ""}" onclick="app.vocab.removeSpellSlot(${i})" ${!picked || this.spellSolved ? "disabled" : ""}>
-            ${picked ? escHtml(picked.ch) : ""}
-          </button>`;
+      // Build grouped slots so multi-word phrases display clean spaces & apostrophes automatically!
+      let letterCursor = 0;
+      const wordParts = w.w.split(" ");
+      const slotsHtml = wordParts.map(part => {
+        const inner = part.split("").map(rawCh => {
+          if (!/[a-zA-Z]/.test(rawCh)) {
+            return `<span class="spell-punct">${escHtml(rawCh)}</span>`;
+          }
+          const pos = letterCursor++;
+          const picked = this.spellAnswer[pos];
+          return `
+            <button type="button" class="spell-slot ${picked ? "filled" : ""} ${this.spellSolved ? "solved" : ""}" onclick="app.vocab.removeSpellSlot(${pos})" ${!picked || this.spellSolved ? "disabled" : ""}>
+              ${picked ? escHtml(picked.ch) : ""}
+            </button>`;
+        }).join("");
+        return `<div class="spell-word-group">${inner}</div>`;
       }).join("");
 
       const tilesHtml = this.spellTiles.map(t => `
@@ -1200,7 +1271,7 @@ window.createVocabModule = function createVocabModule(app, sfx, fx, E) {
             <div style="font-size:48px;line-height:1;">${w.emoji}</div>
             <div style="font-size:clamp(22px,3vw,28px);font-weight:900;color:#c92a76;">${escHtml(w.zh)}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:2px;">
-              <span class="tier-badge tier-1">${escHtml(w.pos)}（${targetLen} 個字母）</span>
+              <span class="tier-badge ${w.pos === "生活用語" ? "tier-4" : "tier-1"}">${escHtml(w.pos)}（${wordParts.length > 1 ? `${wordParts.length} 個字・` : ""}${targetLen} 字母）</span>
               <button class="chip-btn sky" onclick="app.vocab.playWord('${w.id}', false)">🔊 聽發音</button>
               <button class="chip-btn mint" onclick="app.vocab.playWord('${w.id}', true)">🐢 慢速</button>
             </div>
